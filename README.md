@@ -784,3 +784,18 @@ This project represents hundreds of hours of development work to help the GoHigh
 ---
 
 *Made with ❤️ for the GoHighLevel community by developers who understand the power of automation.* 
+
+### Optional HighLevel v4 pilot: tag catalog
+
+In the full HTTP and stdio servers, call `list_contact_tags_v4` with
+`{"limit":1}` for one page. Existing tools and their default API versions are
+unchanged. The pilot uses the current sub-account OAuth access token or private
+integration token and its existing `locations/tags.readonly` permission.
+Do not send a location ID. Supply the intended account's token; an empty list
+alone does not prove account identity. Pass `nextPageToken` back as
+`pageToken` to get one more page; stop when absent and reject repeated tokens.
+The tool does not automatically traverse pages or retry writes.
+
+This pilot is not a feature of the independent two-tool `api/index.js`
+search/fetch handler. No hosted MCP URL, auth settings, or existing tag tools
+are replaced. [HighLevel's migration guide](https://marketplace.gohighlevel.com/docs/migration-guide/index.html#contact-tags).

@@ -66,6 +66,14 @@ export class ContactTools {
    */
   getToolDefinitions(): Tool[] {
     return [
+      {
+        name: 'list_contact_tags_v4',
+        description: 'Read one page from the current sub-account tag catalog. Use nextPageToken as pageToken for another page. Requires locations/tags.readonly.',
+        inputSchema: { type: 'object', additionalProperties: false, properties: {
+          limit: { type: 'integer', minimum: 1, maximum: 100 },
+          pageToken: { type: 'string', minLength: 1 }
+        } }
+      },
       // Basic Contact Management
       {
         name: 'create_contact',
@@ -487,6 +495,7 @@ export class ContactTools {
   async executeTool(toolName: string, params: any): Promise<any> {
     try {
       switch (toolName) {
+        case 'list_contact_tags_v4': return await this.ghlClient.listContactTagsV4(params);
         // Basic Contact Management
       case 'create_contact':
           return await this.createContact(params as MCPCreateContactParams);

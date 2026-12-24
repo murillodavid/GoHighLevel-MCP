@@ -3,6 +3,7 @@
  * Implements exact API endpoints from OpenAPI specifications v2021-07-28 (Contacts) and v2021-04-15 (Conversations)
  */
 
+import { HighLevelV4Error, V4_TAGS_PATH, tagPageParams, tagPage, type TagPageArgs, type TagPage } from './contact-tags-v4.js';
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
 import {
   GHLConfig,
@@ -425,6 +426,10 @@ export class GHLApiClient {
         return response;
       },
       (error: AxiosError<GHLErrorResponse>) => {
+        // v4 errors can echo customer values. Do not log the upstream body or request config.
+        if (String(error.config?.headers?.get?.('Version') ?? error.config?.headers?.Version) === 'v4') {
+          return Promise.reject(new HighLevelV4Error(error.response?.status, error.response?.data));
+        }
         console.error('[GHL API] Response error:', {
           status: error.response?.status,
           message: error.response?.data?.message,
@@ -454,6 +459,16 @@ export class GHLApiClient {
       success: true,
       data
     };
+  }
+
+  /** Read one v4 page; all older operations keep their own request versions. */
+  async listContactTagsV4(args: TagPageArgs = {}): Promise<TagPage> {
+    const params = tagPageParams(args);
+    const result = await this.axiosInstance.get(V4_TAGS_PATH, {
+      params, headers: { Version: 'v4' }, maxRedirects: 0
+    });
+    if (result.status !== 200) throw new HighLevelV4Error(result.status, result.data);
+    return tagPage(result.data, params, this.config.locationId);
   }
 
   /**

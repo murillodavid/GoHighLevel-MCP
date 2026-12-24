@@ -452,7 +452,7 @@ class GHLMCPHttpServer {
   private isContactTool(toolName: string): boolean {
     const contactToolNames = [
       // Basic Contact Management
-      'create_contact', 'search_contacts', 'get_contact', 'update_contact',
+      'list_contact_tags_v4', 'create_contact', 'search_contacts', 'get_contact', 'update_contact',
       'add_contact_tags', 'remove_contact_tags', 'delete_contact',
       // Task Management
       'get_contact_tasks', 'create_contact_task', 'get_contact_task', 'update_contact_task',
